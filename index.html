@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiber Studio — Разработка сайтов под заказ</title>
+  <meta name="description" content="Разрабатываем лендинги, корпоративные сайты, интернет-магазины и сайты-визитки под ключ. Индивидуальный подход, SEO, адаптивная вёрстка.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23008060'/%3E%3Cpath d='M10 11h16v3H15v4h9v3h-9v7h-5V11Z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --green: #FF00FF;
+      --green-dark: #BF00FF;
+      --green-deep: #7F00FF;
+      --green-soft: #FFD6F5;
+      --cream: #FFF4FB;
+      --cream-warm: #FFE6F3;
+      --yellow: #FF0040;
+      --coral: #FF0080;
+      --text: #1A1A1A;
+      --text-muted: #616161;
+      --border: #EAEAE5;
+      --white: #FFFFFF;
+      --radius: 14px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow: 0 6px 24px rgba(0,0,0,0.08);
+      --shadow-lg: 0 18px 50px rgba(0,0,0,0.12);
+      --container: 1240px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--white);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    /* ===== UTILS ===== */
+    .container { max-width: var(--container); margin: 0 auto; padding: 0 32px; }
+    .section { padding: 120px 0; }
+    .section-sm { padding: 80px 0; }
+    .eyebrow {
+      display: inline-block; font-size: 0.82rem; font-weight: 600;
+      color: var(--green); letter-spacing: 0.05em; text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-size: clamp(2rem, 3.8vw, 3.25rem);
+      font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .section-sub {
+      font-size: 1.125rem; color: var(--text-muted);
+      max-width: 640px; line-height: 1.7;
+    }
+    .section-head { max-width: 800px; margin-bottom: 64px; }
+    .text-center { text-align: center; }
+    .text-center .section-sub { margin-left: auto; margin-right: auto; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 30px; border-radius: 999px;
+      font-size: 1rem; font-weight: 600;
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--text); color: #fff; }
+    .btn-primary:hover { background: var(--green); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,0,255,0.35); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,0,255,0.35); }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      box-shadow: inset 0 0 0 1.5px var(--text);
+    }
+    .btn-outline:hover { background: var(--text); color: #fff; transform: translateY(-2px); }
+    .btn-light {
+      background: #fff; color: var(--text);
+    }
+    .btn-light:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .btn-lg { padding: 20px 38px; font-size: 1.05rem; }
+    .btn .arrow { transition: transform 0.25s ease; }
+    .btn:hover .arrow { transform: translateX(4px); }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: saturate(180%) blur(16px);
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+    .navbar.scrolled { border-bottom-color: var(--border); box-shadow: var(--shadow-sm); }
+    .navbar .container {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 74px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em;
+    }
+    .nav-logo .logo-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--green); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.1rem;
+    }
+    .nav-links {
+      display: flex; gap: 32px; list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.95rem; font-weight: 500; color: var(--text);
+      position: relative; padding: 4px 0;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
+      height: 2px; background: var(--green);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-cta { display: flex; align-items: center; gap: 12px; }
+    .hamburger {
+      display: none; width: 42px; height: 42px; border-radius: 10px;
+      align-items: center; justify-content: center;
+      background: var(--cream);
+    }
+    .hamburger span {
+      display: block; width: 20px; height: 2px; background: var(--text);
+      position: relative; border-radius: 2px;
+    }
+    .hamburger span::before, .hamburger span::after {
+      content: ''; position: absolute; left: 0; width: 20px; height: 2px;
+      background: var(--text); border-radius: 2px;
+    }
+    .hamburger span::before { top: -6px; }
+    .hamburger span::after { top: 6px; }
+    .mobile-menu {
+      display: none;
+      position: fixed; top: 74px; left: 0; right: 0; bottom: 0;
+      background: #fff; padding: 28px 24px 24px;
+      z-index: 99; overflow-y: auto;
+    }
+    .mobile-menu.open { display: flex; flex-direction: column; gap: 6px; }
+    .mobile-menu a {
+      padding: 16px 4px; border-bottom: 1px solid var(--border);
+      font-size: 1.1rem; font-weight: 500;
+    }
+    .mobile-menu .btn { margin-top: 24px; justify-content: center; }
+
+    /* ===== HERO SLIDER ===== */
+    .hero {
+      position: relative; min-height: 100vh;
+      padding-top: 74px;
+      overflow: hidden;
+    }
+    .slider {
+      position: relative; height: calc(100vh - 74px); min-height: 600px;
+    }
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; align-items: center;
+      padding: 40px 0;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+    .slide.active { opacity: 1; pointer-events: auto; }
+    .slide .container {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px;
+      align-items: center; width: 100%;
+    }
+    .slide-content { max-width: 620px; }
+    .slide-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);
+      padding: 8px 16px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600;
+      color: var(--text); margin-bottom: 24px;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+    .slide-eyebrow .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    }
+    .slide h1 {
+      font-size: clamp(2.4rem, 5.2vw, 4.25rem);
+      font-weight: 900; line-height: 1.04; letter-spacing: -0.03em;
+      margin-bottom: 24px;
+      opacity: 0; transform: translateY(20px);
+      animation-fill-mode: forwards;
+    }
+    .slide.active h1 { animation: rise 0.75s 0.1s ease forwards; }
+    .slide h1 .accent { color: var(--green); }
+    .slide p {
+      font-size: 1.2rem; line-height: 1.65;
+      color: var(--text); opacity: 0.82;
+      margin-bottom: 36px; max-width: 540px;
+      opacity: 0; transform: translateY(20px);
+    }
+    .slide.active p { animation: rise 0.75s 0.25s ease forwards; }
+    .slide-actions {
+      display: flex; gap: 14px; flex-wrap: wrap;
+      opacity: 0; transform: translateY(20px);
+    }
+    .slide.active .slide-actions { animation: rise 0.75s 0.4s ease forwards; }
+    @keyframes rise {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide visuals (abstract cards) */
+    .slide-visual {
+      position: relative; aspect-ratio: 1 / 1;
+      max-width: 520px; width: 100%; margin-left: auto;
+    }
+    .slide-visual .blob {
+      position: absolute; inset: 0; border-radius: 40% 60% 55% 45% / 55% 45% 55% 45%;
+      filter: blur(2px);
+      transition: transform 1s ease;
+    }
+    .slide.active .blob { animation: floaty 9s ease-in-out infinite; }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      50% { transform: translateY(-14px) rotate(6deg); }
+    }
+    .slide-visual .shape {
+      position: absolute; border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem;
+    }
+
+    /* Per-slide theming */
+    .slide-1 { background: linear-gradient(135deg, #E8D0FF 0%, #FFF4FB 60%, #FFF 100%); }
+    .slide-1 .blob { background: radial-gradient(circle at 30% 40%, #C080FF, #7F00FF); opacity: 0.55; }
+    .slide-1 .shape.a { top: 8%; right: 6%; width: 58%; height: 38%; background: #fff; padding: 20px; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .slide-1 .shape.b { bottom: 14%; left: 4%; width: 48%; height: 32%; background: var(--text); color: #fff; padding: 18px; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .slide-1 .shape.c { top: 54%; right: 12%; width: 34%; height: 26%; background: var(--yellow); }
+
+    .slide-2 { background: linear-gradient(135deg, #F0C0FF 0%, #FBE8FF 60%, #FFF 100%); }
+    .slide-2 .blob { background: radial-gradient(circle at 60% 40%, #D060FF, #BF00FF); opacity: 0.55; }
+    .slide-2 .shape.a { top: 10%; left: 8%; width: 60%; height: 42%; background: #fff; padding: 18px; flex-direction: column; gap: 8px; align-items: stretch; }
+    .slide-2 .shape.b { bottom: 10%; right: 6%; width: 52%; height: 36%; background: var(--text); color: #fff; padding: 16px; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .slide-2 .shape.c { top: 58%; left: 16%; width: 28%; height: 20%; background: var(--coral); }
+
+    .slide-3 { background: linear-gradient(135deg, #FFC0F0 0%, #FFE6F7 55%, #FFF 100%); }
+    .slide-3 .blob { background: radial-gradient(circle at 40% 50%, #FF60D0, #FF00FF); opacity: 0.5; }
+    .slide-3 .shape.a { top: 6%; right: 4%; width: 50%; height: 46%; background: #fff; padding: 18px; flex-direction: column; gap: 10px; align-items: stretch; }
+    .slide-3 .shape.b { bottom: 8%; left: 6%; width: 56%; height: 38%; background: var(--green); color: #fff; padding: 20px; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .slide-3 .shape.c { top: 52%; right: 20%; width: 26%; height: 22%; background: var(--text); color: #fff; font-size: 0.8rem; }
+
+    .slide-4 { background: linear-gradient(135deg, #FFB8D8 0%, #FFE0EC 55%, #FFF 100%); }
+    .slide-4 .blob { background: radial-gradient(circle at 50% 50%, #FF0080, #FF0040); opacity: 0.5; }
+    .slide-4 .shape.a { top: 10%; left: 10%; width: 40%; height: 54%; background: #fff; padding: 16px; flex-direction: column; gap: 8px; align-items: stretch; }
+    .slide-4 .shape.b { bottom: 10%; right: 8%; width: 52%; height: 30%; background: var(--text); color: #fff; padding: 18px; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .slide-4 .shape.c { top: 14%; right: 10%; width: 32%; height: 24%; background: var(--yellow); }
+
+    /* Mock UI elements inside shapes */
+    .mock-line { height: 8px; background: var(--border); border-radius: 4px; width: 100%; }
+    .mock-line.short { width: 60%; }
+    .mock-line.dark { background: rgba(255,255,255,0.25); }
+    .mock-btn {
+      padding: 6px 12px; background: var(--green); color: #fff;
+      font-size: 0.75rem; font-weight: 600; border-radius: 6px;
+      align-self: flex-start;
+    }
+    .mock-title { font-weight: 700; font-size: 0.9rem; }
+
+    /* Slider controls */
+    .slider-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      z-index: 5;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: rgba(255,255,255,0.9); backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; font-weight: 700; color: var(--text);
+      transition: all 0.25s ease;
+    }
+    .slider-arrow:hover { background: var(--text); color: #fff; transform: translateY(-50%) scale(1.08); }
+    .slider-arrow.prev { left: 32px; }
+    .slider-arrow.next { right: 32px; }
+    .slider-dots {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      z-index: 5;
+      display: flex; gap: 10px;
+    }
+    .slider-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .slider-dot.active { background: var(--text); width: 32px; border-radius: 5px; }
+    .slider-progress {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: rgba(0,0,0,0.08);
+      z-index: 5;
+    }
+    .slider-progress-bar {
+      height: 100%; background: var(--green); width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* ===== SERVICES ===== */
+    .services {
+      background: var(--cream);
+      padding: 120px 0;
+    }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+    }
+    .service-card {
+      background: #fff; border-radius: var(--radius-lg);
+      padding: 44px; position: relative; overflow: hidden;
+      transition: all 0.3s ease; border: 1px solid var(--border);
+      min-height: 320px; display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+    .service-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: transparent; }
+    .service-card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+      background: var(--green);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card .num {
+      font-size: 0.85rem; font-weight: 600; color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+    .service-card h3 {
+      font-size: 1.65rem; font-weight: 800; letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+    .service-card p {
+      color: var(--text-muted); line-height: 1.7;
+    }
+    .service-card .for-whom {
+      margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--text-muted);
+    }
+    .service-card .for-whom strong { color: var(--text); font-weight: 600; }
+
+    /* ===== PORTFOLIO ===== */
+    .portfolio { background: var(--white); padding: 120px 0; }
+    .portfolio-viewport { overflow: hidden; margin: 0 -32px; padding: 0 32px; }
+    .portfolio-track {
+      display: flex; gap: 24px;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .case-card {
+      flex: 0 0 380px;
+      background: var(--cream); border-radius: var(--radius-lg);
+      overflow: hidden; cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid var(--border);
+    }
+    .case-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .case-preview {
+      aspect-ratio: 16/10; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .case-preview .mini-site {
+      background: #fff; border-radius: 10px; box-shadow: var(--shadow);
+      width: 85%; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .case-preview .mini-dots { display: flex; gap: 4px; }
+    .case-preview .mini-dots span { width: 8px; height: 8px; border-radius: 50%; background: #EAEAE5; }
+    .case-1 .case-preview { background: linear-gradient(135deg, #C080FF, #7F00FF); }
+    .case-2 .case-preview { background: linear-gradient(135deg, #D060FF, #BF00FF); }
+    .case-3 .case-preview { background: linear-gradient(135deg, #FF60D0, #FF00FF); }
+    .case-4 .case-preview { background: linear-gradient(135deg, #FF60A0, #FF0080); }
+    .case-5 .case-preview { background: linear-gradient(135deg, #FF4070, #FF0040); }
+    .case-body { padding: 28px; }
+    .case-tag {
+      display: inline-block; font-size: 0.75rem; font-weight: 600;
+      color: var(--green); background: var(--green-soft);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .case-body h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.01em; }
+    .case-body p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 18px; }
+    .case-result {
+      display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+      background: #fff; border-radius: 10px; border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .case-result strong { color: var(--green); font-weight: 700; }
+    .portfolio-controls {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 40px;
+    }
+    .portfolio-progress {
+      flex: 1; height: 3px; background: var(--border); border-radius: 2px;
+      margin: 0 32px; overflow: hidden; max-width: 420px;
+    }
+    .portfolio-progress span {
+      display: block; height: 100%; background: var(--green);
+      transition: width 0.4s ease;
+    }
+    .port-arrow {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--text); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s ease;
+    }
+    .port-arrow:hover { background: var(--green); transform: scale(1.05); }
+    .port-arrow:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+
+    /* ===== ADVANTAGES ===== */
+    .advantages {
+      background: var(--green-deep); color: #fff;
+      padding: 120px 0;
+      position: relative; overflow: hidden;
+    }
+    .advantages::before {
+      content: ''; position: absolute; top: -200px; right: -200px;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,0,255,0.35), transparent 70%);
+      pointer-events: none;
+    }
+    .advantages .eyebrow { color: var(--yellow); }
+    .advantages .section-title { color: #fff; }
+    .advantages .section-sub { color: rgba(255,255,255,0.75); }
+    .adv-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      position: relative; z-index: 1;
+    }
+    .adv-item {
+      padding: 32px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      transition: all 0.3s ease;
+    }
+    .adv-item:hover { background: rgba(255,255,255,0.08); transform: translateY(-4px); }
+    .adv-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--green); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 22px;
+    }
+    .adv-item h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; color: #fff; }
+    .adv-item p { color: rgba(255,255,255,0.7); font-size: 0.95rem; line-height: 1.65; }
+
+    /* ===== PROCESS ===== */
+    .process { background: var(--cream-warm); padding: 120px 0; }
+    .process-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;
+      position: relative;
+    }
+    .process-step {
+      background: #fff; border-radius: var(--radius-lg);
+      padding: 32px 26px; border: 1px solid var(--border);
+      position: relative; transition: all 0.3s ease;
+    }
+    .process-step:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: transparent; }
+    .process-num {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--green); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.05rem;
+      margin-bottom: 24px;
+    }
+    .process-step h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    .process-step p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+    /* ===== TECH ===== */
+    .tech { background: var(--white); padding: 120px 0; }
+    .tech-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 40px; }
+    .tech-cat {
+      background: var(--cream); border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .tech-cat h4 { font-size: 0.85rem; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; }
+    .tech-cat ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .tech-cat li {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.95rem; font-weight: 500;
+    }
+    .tech-cat li::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* ===== CONTACT ===== */
+    .contact {
+      background: var(--green-deep); color: #fff;
+      padding: 120px 0; position: relative; overflow: hidden;
+    }
+    .contact::before {
+      content: ''; position: absolute; bottom: -300px; left: -200px;
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,208,47,0.15), transparent 70%);
+      pointer-events: none;
+    }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      align-items: start; position: relative; z-index: 1;
+    }
+    .contact .eyebrow { color: var(--yellow); }
+    .contact-info h2 {
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 800; color: #fff; line-height: 1.1;
+      letter-spacing: -0.02em; margin-bottom: 20px;
+    }
+    .contact-info p {
+      font-size: 1.1rem; color: rgba(255,255,255,0.75);
+      line-height: 1.7; margin-bottom: 40px; max-width: 480px;
+    }
+    .contact-methods {
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .contact-method {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; transition: all 0.25s ease;
+    }
+    .contact-method:hover { background: rgba(255,255,255,0.08); transform: translateX(4px); }
+    .contact-method .mi {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--green); display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .contact-method .ml { font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+    .contact-method .mv { font-weight: 600; font-size: 1rem; }
+
+    /* Form */
+    .contact-form {
+      background: #fff; color: var(--text);
+      border-radius: var(--radius-lg);
+      padding: 44px;
+      box-shadow: var(--shadow-lg);
+    }
+    .contact-form h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.01em; }
+    .contact-form .form-sub { color: var(--text-muted); margin-bottom: 30px; font-size: 0.95rem; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block; font-size: 0.85rem; font-weight: 600;
+      color: var(--text); margin-bottom: 8px;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 14px 16px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: inherit; font-size: 0.95rem;
+      transition: all 0.2s ease; background: var(--cream); color: var(--text);
+    }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--green);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(255,0,255,0.18);
+    }
+    .form-submit {
+      width: 100%; padding: 16px; border-radius: 999px;
+      background: var(--text); color: #fff;
+      font-family: inherit; font-size: 1rem; font-weight: 600;
+      transition: all 0.25s ease; margin-top: 6px;
+    }
+    .form-submit:hover { background: var(--green); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,0,255,0.3); }
+    .form-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 14px; text-align: center; }
+    .form-success {
+      display: none; padding: 24px; background: var(--green-soft);
+      border: 1px solid var(--green); border-radius: 12px;
+      color: var(--green-dark); text-align: center; font-weight: 600;
+    }
+    .form-success.show { display: block; }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      background: var(--text); color: rgba(255,255,255,0.7);
+      padding: 80px 0 40px;
+    }
+    .footer-head { text-align: center; margin-bottom: 48px; }
+    .footer-head h3 {
+      font-size: 1.6rem; color: #fff; font-weight: 700;
+      letter-spacing: -0.01em; margin-bottom: 10px;
+    }
+    .footer-head p { color: rgba(255,255,255,0.55); }
+    .partners-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      gap: 16px; margin-bottom: 64px;
+    }
+    .partner {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 24px 16px; text-align: center;
+      font-weight: 600; font-size: 0.9rem;
+      color: rgba(255,255,255,0.7);
+      transition: all 0.25s ease;
+    }
+    .partner:hover { background: rgba(255,255,255,0.09); color: #fff; transform: translateY(-3px); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 30px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 16px;
+      font-size: 0.85rem;
+    }
+    .footer-bottom .nav-logo { color: #fff; }
+    .footer-bottom a:hover { color: #fff; }
+
+    /* ===== REVEAL ===== */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal.d1 { transition-delay: 0.1s; }
+    .reveal.d2 { transition-delay: 0.2s; }
+    .reveal.d3 { transition-delay: 0.3s; }
+    .reveal.d4 { transition-delay: 0.4s; }
+    .reveal.d5 { transition-delay: 0.5s; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .section, .services, .portfolio, .advantages, .process, .tech, .contact { padding: 80px 0; }
+      .services-grid { grid-template-columns: 1fr; }
+      .slide .container { grid-template-columns: 1fr; gap: 32px; }
+      .slide-visual { max-width: 380px; margin: 0 auto; }
+      .adv-grid { grid-template-columns: repeat(2, 1fr); }
+      .process-grid { grid-template-columns: repeat(2, 1fr); }
+      .tech-cats { grid-template-columns: repeat(2, 1fr); }
+      .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      .partners-grid { grid-template-columns: repeat(4, 1fr); }
+      .case-card { flex: 0 0 320px; }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 20px; }
+      .section, .services, .portfolio, .advantages, .process, .tech, .contact { padding: 64px 0; }
+      .section-head { margin-bottom: 40px; }
+      .section-sub { font-size: 1rem; }
+      .nav-links, .nav-cta .btn { display: none; }
+      .hamburger { display: inline-flex; }
+      .navbar .container { height: 64px; }
+      .mobile-menu { top: 64px; }
+      .hero { padding-top: 64px; }
+      .slider { height: calc(100vh - 64px); min-height: 560px; }
+      .slide { padding: 20px 0; }
+      .slide h1 { font-size: clamp(2rem, 7vw, 2.8rem); }
+      .slide p { font-size: 1rem; margin-bottom: 24px; }
+      .slide-actions { width: 100%; }
+      .slide-actions .btn { width: 100%; justify-content: center; }
+      .slider-arrow { width: 42px; height: 42px; font-size: 1.1rem; }
+      .slider-arrow.prev { left: 12px; }
+      .slider-arrow.next { right: 12px; }
+      .slider-dots { bottom: 24px; }
+      .slide-visual { max-width: 280px; }
+      .service-card { padding: 32px 24px; min-height: auto; }
+      .service-card h3 { font-size: 1.35rem; }
+      .case-card { flex: 0 0 280px; }
+      .case-body { padding: 22px; }
+      .case-body h3 { font-size: 1.15rem; }
+      .portfolio-controls { margin-top: 28px; }
+      .portfolio-progress { margin: 0 16px; }
+      .adv-grid { grid-template-columns: 1fr; }
+      .adv-item { padding: 24px; }
+      .process-grid { grid-template-columns: 1fr; }
+      .tech-cats { grid-template-columns: 1fr; }
+      .contact-form { padding: 28px 22px; }
+      .contact-info h2 { font-size: 1.8rem; }
+      .partners-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer { padding: 56px 0 28px; }
+      .footer-head h3 { font-size: 1.3rem; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 0 16px; }
+      .slide h1 { font-size: 1.9rem; }
+      .slide-eyebrow { font-size: 0.75rem; padding: 6px 12px; }
+      .btn-lg { padding: 16px 28px; font-size: 0.95rem; }
+      .slide-visual { max-width: 220px; }
+      .case-card { flex: 0 0 260px; }
+      .contact-method { padding: 14px; gap: 12px; }
+      .contact-method .mi { width: 40px; height: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <a href="#" class="nav-logo">
+      <span class="logo-mark">F</span>
+      <span>Fiber Studio</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#services">Услуги</a></li>
+      <li><a href="#portfolio">Примеры работ</a></li>
+      <li><a href="#advantages">Преимущества</a></li>
+      <li><a href="#process">Процесс</a></li>
+      <li><a href="#contact">Контакты</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#contact" class="btn btn-primary">Обсудить проект →</a>
+      <button class="hamburger" onclick="toggleMenu()" aria-label="Меню">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services" onclick="toggleMenu()">Услуги</a>
+  <a href="#portfolio" onclick="toggleMenu()">Примеры работ</a>
+  <a href="#advantages" onclick="toggleMenu()">Преимущества</a>
+  <a href="#process" onclick="toggleMenu()">Процесс</a>
+  <a href="#contact" onclick="toggleMenu()">Контакты</a>
+  <a href="#contact" class="btn btn-primary" onclick="toggleMenu()">Обсудить проект →</a>
+</div>
+
+<!-- ============ HERO SLIDER ============ -->
+<section class="hero">
+  <div class="slider" id="slider"
+       onmouseenter="pauseAutoplay()" onmouseleave="resumeAutoplay()">
+
+    <!-- SLIDE 1 — Лендинг -->
+    <div class="slide slide-1 active" data-slide="0">
+      <div class="container">
+        <div class="slide-content">
+          <span class="slide-eyebrow"><span class="dot"></span> Тип сайта №1</span>
+          <h1>Лендинг для <span class="accent">продажи услуг</span></h1>
+          <p>Одностраничный сайт‑продавец, который работает с первого визита. Быстрый запуск, минимум затрат, максимум заявок.</p>
+          <div class="slide-actions">
+            <a href="#contact" class="btn btn-primary btn-lg">Заказать сайт <span class="arrow">→</span></a>
+            <a href="#services" class="btn btn-outline btn-lg">Подробнее</a>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="blob"></div>
+          <div class="shape a">
+            <div class="mock-title">Landing Page</div>
+            <div class="mock-line"></div>
+            <div class="mock-line short"></div>
+            <div class="mock-btn">Оставить заявку</div>
+          </div>
+          <div class="shape b">
+            <div class="mock-line dark"></div>
+            <div class="mock-line dark short"></div>
+            <div style="font-size:1.6rem; font-weight:800; margin-top:auto;">+238%</div>
+            <div style="font-size:0.75rem; opacity:0.7;">Конверсия</div>
+          </div>
+          <div class="shape c">🚀</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 — Корпоративный -->
+    <div class="slide slide-2" data-slide="1">
+      <div class="container">
+        <div class="slide-content">
+          <span class="slide-eyebrow"><span class="dot"></span> Тип сайта №2</span>
+          <h1>Корпоративный сайт <span class="accent">для бизнеса</span></h1>
+          <p>Сайт, который рассказывает о компании: каталог услуг, новости, кейсы, контакты. Формирует доверие и работает на репутацию.</p>
+          <div class="slide-actions">
+            <a href="#contact" class="btn btn-primary btn-lg">Запустить проект <span class="arrow">→</span></a>
+            <a href="#portfolio" class="btn btn-outline btn-lg">Примеры работ</a>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="blob"></div>
+          <div class="shape a">
+            <div class="mock-title">О компании</div>
+            <div class="mock-line"></div>
+            <div class="mock-line"></div>
+            <div class="mock-line short"></div>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              <div style="height:8px; flex:1; background:var(--border); border-radius:4px;"></div>
+              <div style="height:8px; flex:1; background:var(--border); border-radius:4px;"></div>
+              <div style="height:8px; flex:1; background:var(--green); border-radius:4px;"></div>
+            </div>
+          </div>
+          <div class="shape b">
+            <div class="mock-line dark short"></div>
+            <div style="font-size:1.4rem; font-weight:800; margin-top:8px;">Кейсы</div>
+            <div class="mock-line dark"></div>
+            <div class="mock-line dark short"></div>
+          </div>
+          <div class="shape c">💼</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 — Интернет-магазин -->
+    <div class="slide slide-3" data-slide="2">
+      <div class="container">
+        <div class="slide-content">
+          <span class="slide-eyebrow"><span class="dot"></span> Тип сайта №3</span>
+          <h1>Интернет‑магазин <span class="accent">с корзиной</span></h1>
+          <p>Магазин с каталогом, корзиной, онлайн‑оплатой и интеграцией со складом. Удобные покупки и оформление заказов в пару кликов.</p>
+          <div class="slide-actions">
+            <a href="#contact" class="btn btn-primary btn-lg">Обсудить задачу <span class="arrow">→</span></a>
+            <a href="#process" class="btn btn-outline btn-lg">Как мы работаем</a>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="blob"></div>
+          <div class="shape a">
+            <div class="mock-title">Каталог</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div style="aspect-ratio:1; background:var(--cream); border-radius:6px;"></div>
+              <div style="aspect-ratio:1; background:var(--cream-warm); border-radius:6px;"></div>
+              <div style="aspect-ratio:1; background:var(--green-soft); border-radius:6px;"></div>
+              <div style="aspect-ratio:1; background:#FFE8D9; border-radius:6px;"></div>
+            </div>
+          </div>
+          <div class="shape b">
+            <div class="mock-line dark short"></div>
+            <div style="font-size:1.6rem; font-weight:800;">12 400 ₽</div>
+            <div style="margin-top:auto; padding:8px 14px; background:#fff; color:var(--green); border-radius:8px; font-size:0.8rem; font-weight:700; align-self:flex-start;">В корзину →</div>
+          </div>
+          <div class="shape c">🛒</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 — Визитка -->
+    <div class="slide slide-4" data-slide="3">
+      <div class="container">
+        <div class="slide-content">
+          <span class="slide-eyebrow"><span class="dot"></span> Тип сайта №4</span>
+          <h1>Сайт‑визитка <span class="accent">за 7 дней</span></h1>
+          <p>Сайт для специалиста, команды или мастера: контакты, услуги, портфолио. Быстрый способ заявить о себе и привлечь первых клиентов.</p>
+          <div class="slide-actions">
+            <a href="#contact" class="btn btn-primary btn-lg">Заказать сайт <span class="arrow">→</span></a>
+            <a href="#services" class="btn btn-outline btn-lg">Подробнее</a>
+          </div>
+        </div>
+        <div class="slide-visual">
+          <div class="blob"></div>
+          <div class="shape a">
+            <div style="width:48px; height:48px; border-radius:50%; background:var(--green); margin-bottom:6px;"></div>
+            <div class="mock-title">Иван Петров</div>
+            <div class="mock-line short"></div>
+            <div class="mock-line"></div>
+            <div class="mock-line"></div>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              <div style="height:24px; aspect-ratio:1; background:var(--border); border-radius:50%;"></div>
+              <div style="height:24px; aspect-ratio:1; background:var(--border); border-radius:50%;"></div>
+              <div style="height:24px; aspect-ratio:1; background:var(--border); border-radius:50%;"></div>
+            </div>
+          </div>
+          <div class="shape b">
+            <div class="mock-line dark short"></div>
+            <div style="font-size:1.15rem; font-weight:800;">Портфолио</div>
+            <div class="mock-line dark"></div>
+            <div class="mock-line dark short"></div>
+          </div>
+          <div class="shape c">🎨</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <button class="slider-arrow prev" onclick="prevSlide()" aria-label="Предыдущий слайд">‹</button>
+    <button class="slider-arrow next" onclick="nextSlide()" aria-label="Следующий слайд">›</button>
+    <div class="slider-dots" id="sliderDots"></div>
+    <div class="slider-progress"><div class="slider-progress-bar" id="sliderProgress"></div></div>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section class="services" id="services">
+  <div class="container">
+    <div class="section-head text-center reveal" style="margin-left:auto; margin-right:auto;">
+      <span class="eyebrow">Услуги</span>
+      <h2 class="section-title">Что мы разрабатываем</h2>
+      <p class="section-sub">Подбираем формат сайта под задачи бизнеса — от одноэкранного лендинга до многостраничного магазина с интеграциями.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div>
+          <div class="num">01 / Лендинг</div>
+          <h3>Одностраничник для продажи услуг</h3>
+          <p>Сфокусированная страница, которая превращает посетителя в заявку. Оптимизирована под один продукт или услугу.</p>
+        </div>
+        <div class="for-whom"><strong>Для кого:</strong> фрилансеры, студии, инфобизнес, B2B‑услуги, агентства</div>
+      </div>
+      <div class="service-card reveal d1">
+        <div>
+          <div class="num">02 / Корпоративный</div>
+          <h3>Сайт для компании и брендинга</h3>
+          <p>Расширенный сайт с каталогом услуг, кейсами, блогом и страницами команды. Работает на репутацию и поиск.</p>
+        </div>
+        <div class="for-whom"><strong>Для кого:</strong> производственные компании, юрфирмы, IT, строительство, агентства</div>
+      </div>
+      <div class="service-card reveal d2">
+        <div>
+          <div class="num">03 / Магазин</div>
+          <h3>Интернет‑магазин с корзиной и оплатой</h3>
+          <p>Каталог товаров, фильтры, корзина, онлайн‑оплата и интеграция с CRM и складом. Готов к масштабированию.</p>
+        </div>
+        <div class="for-whom"><strong>Для кого:</strong> ритейл, производители, DTC‑бренды, локальные магазины</div>
+      </div>
+      <div class="service-card reveal d3">
+        <div>
+          <div class="num">04 / Визитка</div>
+          <h3>Сайт‑визитка или портфолио</h3>
+          <p>Компактный сайт для специалиста или небольшой команды. Кейсы, услуги, контакты и форма записи в одном месте.</p>
+        </div>
+        <div class="for-whom"><strong>Для кого:</strong> фотографы, дизайнеры, коучи, врачи, небольшие студии</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PORTFOLIO ============ -->
+<section class="portfolio" id="portfolio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Примеры работ</span>
+      <h2 class="section-title">Готовые решения, которые<br>мы уже сделали</h2>
+      <p class="section-sub">Подборка проектов разных форматов — от визитки до магазина. Каждый сделан под конкретные задачи заказчика.</p>
+    </div>
+    <div class="portfolio-viewport">
+      <div class="portfolio-track" id="portfolioTrack">
+
+        <div class="case-card case-1">
+          <div class="case-preview">
+            <div class="mini-site">
+              <div class="mini-dots"><span></span><span></span><span></span></div>
+              <div style="height:6px; background:#FF0080; border-radius:3px; width:40%;"></div>
+              <div style="height:4px; background:#EAEAE5; border-radius:3px;"></div>
+              <div style="height:4px; background:#EAEAE5; border-radius:3px; width:80%;"></div>
+              <div style="height:20px; background:#1A1A1A; border-radius:6px; width:50%; margin-top:4px;"></div>
+            </div>
+          </div>
+          <div class="case-body">
+            <span class="case-tag">Сайт-визитка</span>
+            <h3>Beauty Studio Nova</h3>
+            <p>Сайт-визитка бьюти-студии с онлайн-записью и галереей работ мастеров.</p>
+            <div class="case-result">📈 <span><strong>+142%</strong> новых записей в первый месяц</span></div>
+          </div>
+        </div>
+
+        <div class="case-card case-2">
+          <div class="case-preview">
+            <div class="mini-site">
+              <div class="mini-dots"><span></span><span></span><span></span></div>
+              <div style="height:6px; background:#B89468; border-radius:3px; width:50%;"></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px;">
+                <div style="aspect-ratio:1; background:#EADCC2; border-radius:4px;"></div>
+                <div style="aspect-ratio:1; background:#D4C8B0; border-radius:4px;"></div>
+                <div style="aspect-ratio:1; background:#EADCC2; border-radius:4px;"></div>
+              </div>
+              <div style="height:16px; background:#1A1A1A; border-radius:6px; width:60%;"></div>
+            </div>
+          </div>
+          <div class="case-body">
+            <span class="case-tag">Интернет-магазин</span>
+            <h3>Aurum Coffee</h3>
+            <p>Магазин обжарки кофе с подпиской и интеграцией с 1С‑склад и Яндекс.Доставкой.</p>
+            <div class="case-result">☕ <span><strong>2.8x</strong> рост среднего чека</span></div>
+          </div>
+        </div>
+
+        <div class="case-card case-3">
+          <div class="case-preview">
+            <div class="mini-site">
+              <div class="mini-dots"><span></span><span></span><span></span></div>
+              <div style="height:6px; background:#7FA8C2; border-radius:3px; width:45%;"></div>
+              <div style="height:4px; background:#EAEAE5; border-radius:3px;"></div>
+              <div style="display:flex; gap:4px;">
+                <div style="height:30px; flex:1; background:#D9E8F0; border-radius:4px;"></div>
+                <div style="height:30px; flex:1; background:#D9E8F0; border-radius:4px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="case-body">
+            <span class="case-tag">Корпоративный сайт</span>
+            <h3>LegalPro Consulting</h3>
+            <p>Сайт юридической фирмы с личным кабинетом клиента и онлайн-консультацией.</p>
+            <div class="case-result">⚖️ <span><strong>+85%</strong> заявок на первичную консультацию</span></div>
+          </div>
+        </div>
+
+        <div class="case-card case-4">
+          <div class="case-preview">
+            <div class="mini-site">
+              <div class="mini-dots"><span></span><span></span><span></span></div>
+              <div style="height:6px; background:#FF00FF; border-radius:3px; width:55%;"></div>
+              <div style="height:4px; background:#EAEAE5; border-radius:3px; width:70%;"></div>
+              <div style="height:4px; background:#EAEAE5; border-radius:3px;"></div>
+              <div style="height:22px; background:#FF00FF; border-radius:6px; width:45%; margin-top:4px;"></div>
+            </div>
+          </div>
+          <div class="case-body">
+            <span class="case-tag">Лендинг</span>
+            <h3>TechStart SaaS</h3>
+            <p>Продающий лендинг SaaS‑продукта с калькулятором тарифов и интеграцией со Stripe.</p>
+            <div class="case-result">🚀 <span><strong>320+</strong> демо‑заявок за первый месяц</span></div>
+          </div>
+        </div>
+
+        <div class="case-card case-5">
+          <div class="case-preview">
+            <div class="mini-site">
+              <div class="mini-dots"><span></span><span></span><span></span></div>
+              <div style="height:6px; background:#D69F92; border-radius:3px; width:40%;"></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+                <div style="aspect-ratio:1.3; background:#F4E1DB; border-radius:4px;"></div>
+                <div style="aspect-ratio:1.3; background:#E8D0C8; border-radius:4px;"></div>
+              </div>
+              <div style="height:14px; background:#1A1A1A; border-radius:6px; width:55%;"></div>
+            </div>
+          </div>
+          <div class="case-body">
+            <span class="case-tag">Магазин</span>
+            <h3>Artisan Bread</h3>
+            <p>Сайт крафтовой пекарни с предзаказом, ежедневным меню и картой доставки.</p>
+            <div class="case-result">🥖 <span><strong>1 200+</strong> заказов в месяц</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="portfolio-controls">
+      <button class="port-arrow" id="portPrev" onclick="portPrev()" aria-label="Назад">‹</button>
+      <div class="portfolio-progress"><span id="portProgress" style="width:25%"></span></div>
+      <button class="port-arrow" id="portNext" onclick="portNext()" aria-label="Вперёд">›</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ADVANTAGES ============ -->
+<section class="advantages" id="advantages">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Преимущества</span>
+      <h2 class="section-title">Почему заказывают у нас<br>разработку сайтов</h2>
+      <p class="section-sub">Мы не просто верстаем — мы собираем инструмент, который работает на ваш бизнес каждый день после запуска.</p>
+    </div>
+    <div class="adv-grid">
+      <div class="adv-item reveal"><div class="adv-icon">🎯</div>
+        <h3>Индивидуальный подход</h3>
+        <p>Погружаемся в бизнес и делаем сайт под конкретную аудиторию и задачи, а не по шаблону.</p>
+      </div>
+      <div class="adv-item reveal d1"><div class="adv-icon">⚡</div>
+        <h3>Быстрый старт</h3>
+        <p>Готовые модули и проверенные решения позволяют запустить сайт за недели, а не месяцы.</p>
+      </div>
+      <div class="adv-item reveal d2"><div class="adv-icon">📱</div>
+        <h3>Адаптивная вёрстка</h3>
+        <p>Сайт одинаково хорошо смотрится на смартфоне, планшете и любом браузере.</p>
+      </div>
+      <div class="adv-item reveal d3"><div class="adv-icon">🔍</div>
+        <h3>SEO‑дружественная структура</h3>
+        <p>Семантика, скорость, чистый код и базовая SEO‑оптимизация включены по умолчанию.</p>
+      </div>
+      <div class="adv-item reveal d4"><div class="adv-icon">🛠</div>
+        <h3>Поддержка после запуска</h3>
+        <p>Помогаем с обновлениями, правками и развитием проекта после сдачи — не оставляем один на один.</p>
+      </div>
+      <div class="adv-item reveal d5"><div class="adv-icon">🔗</div>
+        <h3>Интеграции и аналитика</h3>
+        <p>CRM, оплата, доставка, Metrika, GA4 — подключаем всё, что нужно для роста и контроля.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="process" id="process">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Процесс</span>
+      <h2 class="section-title">Как мы создаём сайты<br>под заказ</h2>
+      <p class="section-sub">Прозрачный процесс с понятными этапами. Вы всегда видите, на каком шаге находится ваш проект.</p>
+    </div>
+    <div class="process-grid">
+      <div class="process-step reveal">
+        <div class="process-num">1</div>
+        <h3>Анализ задачи</h3>
+        <p>Собираем требования, изучаем продукт, конкурентов и целевую аудиторию.</p>
+      </div>
+      <div class="process-step reveal d1">
+        <div class="process-num">2</div>
+        <h3>ТЗ и прототип</h3>
+        <p>Фиксируем структуру и логику сайта. Согласуем ТЗ и прототип перед дизайном.</p>
+      </div>
+      <div class="process-step reveal d2">
+        <div class="process-num">3</div>
+        <h3>Дизайн и вёрстка</h3>
+        <p>Рисуем макеты, обсуждаем правки, верстаем адаптивно и подключаем интеграции.</p>
+      </div>
+      <div class="process-step reveal d3">
+        <div class="process-num">4</div>
+        <h3>Тестирование</h3>
+        <p>Проверяем сайт на всех устройствах, браузерах и сценариях. Вносим правки.</p>
+      </div>
+      <div class="process-step reveal d4">
+        <div class="process-num">5</div>
+        <h3>Запуск и сдача</h3>
+        <p>Публикуем сайт, настраиваем аналитику и передаём все доступы заказчику.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TECH ============ -->
+<section class="tech">
+  <div class="container">
+    <div class="section-head text-center reveal" style="margin-left:auto; margin-right:auto;">
+      <span class="eyebrow">Технологии</span>
+      <h2 class="section-title">На чём мы строим сайты</h2>
+      <p class="section-sub">Выбираем стек под задачу: от гибких CMS для быстрых запусков до современных фреймворков для сложных проектов.</p>
+    </div>
+    <div class="tech-cats">
+      <div class="tech-cat reveal">
+        <h4>Фреймворки</h4>
+        <ul>
+          <li>React / Next.js</li>
+          <li>Vue / Nuxt.js</li>
+          <li>Svelte / SvelteKit</li>
+          <li>Astro</li>
+        </ul>
+      </div>
+      <div class="tech-cat reveal d1">
+        <h4>CMS‑платформы</h4>
+        <ul>
+          <li>WordPress</li>
+          <li>Tilda</li>
+          <li>Webflow</li>
+          <li>Shopify</li>
+        </ul>
+      </div>
+      <div class="tech-cat reveal d2">
+        <h4>Хостинг и облако</h4>
+        <ul>
+          <li>Vercel</li>
+          <li>Netlify</li>
+          <li>AWS</li>
+          <li>Timeweb / Reg.ru</li>
+        </ul>
+      </div>
+      <div class="tech-cat reveal d3">
+        <h4>Аналитика</h4>
+        <ul>
+          <li>Яндекс.Метрика</li>
+          <li>Google Analytics 4</li>
+          <li>Hotjar / Clarity</li>
+          <li>Roistat / amoCRM</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <span class="eyebrow">Контакты</span>
+        <h2>Расскажите о проекте — предложим решение</h2>
+        <p>Ответим в течение рабочего дня. Бесплатно проведём аудит задачи, предложим варианты реализации и оценим сроки со стоимостью.</p>
+        <div class="contact-methods">
+          <a href="tel:+79991234567" class="contact-method">
+            <div class="mi">📞</div>
+            <div>
+              <div class="ml">Телефон</div>
+              <div class="mv">+7 (999) 123‑45‑67</div>
+            </div>
+          </a>
+          <a href="https://t.me/fiberstudio" class="contact-method" target="_blank" rel="noopener">
+            <div class="mi">✈️</div>
+            <div>
+              <div class="ml">Telegram</div>
+              <div class="mv">@fiberstudio</div>
+            </div>
+          </a>
+          <a href="mailto:hello@fiberstudio.ru" class="contact-method">
+            <div class="mi">✉️</div>
+            <div>
+              <div class="ml">Email</div>
+              <div class="mv">hello@fiberstudio.ru</div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <form class="contact-form reveal d1" onsubmit="handleSubmit(event)">
+        <h3>Обсудить проект</h3>
+        <p class="form-sub">Заполните форму — ответим сегодня.</p>
+        <div class="form-group">
+          <label for="fname">Имя</label>
+          <input type="text" id="fname" required placeholder="Как к вам обращаться">
+        </div>
+        <div class="form-group">
+          <label for="fcontact">Email или Telegram</label>
+          <input type="text" id="fcontact" required placeholder="you@mail.com или @username">
+        </div>
+        <div class="form-group">
+          <label for="ftask">Кратко о задаче</label>
+          <textarea id="ftask" placeholder="Какой сайт нужен, для кого, есть ли сроки"></textarea>
+        </div>
+        <button type="submit" class="form-submit">Отправить заявку →</button>
+        <div class="form-note">Нажимая кнопку, вы соглашаетесь с обработкой персональных данных</div>
+        <div class="form-success" id="formSuccess">
+          ✅ Спасибо! Заявка получена — свяжемся в течение дня.
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-head">
+      <h3>Наши партнёры и платформы</h3>
+      <p>С какими инструментами и сервисами мы работаем каждый день</p>
+    </div>
+    <div class="partners-grid">
+      <a href="#" class="partner">WordPress</a>
+      <a href="#" class="partner">Tilda</a>
+      <a href="#" class="partner">Webflow</a>
+      <a href="#" class="partner">Shopify</a>
+      <a href="#" class="partner">Vercel</a>
+      <a href="#" class="partner">Netlify</a>
+      <a href="#" class="partner">AWS</a>
+      <a href="#" class="partner">Timeweb</a>
+      <a href="#" class="partner">Яндекс.Метрика</a>
+      <a href="#" class="partner">Google Analytics</a>
+      <a href="#" class="partner">amoCRM</a>
+      <a href="#" class="partner">Bitrix24</a>
+    </div>
+    <div class="footer-bottom">
+      <a href="#" class="nav-logo" style="color:#fff;">
+        <span class="logo-mark">F</span>
+        <span>Fiber Studio</span>
+      </a>
+      <div>© 2026 Fiber Studio. Все права защищены.</div>
+      <div style="display:flex; gap:20px;">
+        <a href="#">Политика конфиденциальности</a>
+        <a href="#">Договор оферты</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ===== Navbar scroll =====
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 10);
+  });
+
+  // ===== Mobile menu =====
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  // ===== Hero slider =====
+  const slides = document.querySelectorAll('.slide');
+  const dotsWrap = document.getElementById('sliderDots');
+  const progressBar = document.getElementById('sliderProgress');
+  const SLIDE_DURATION = 6500;
+  let current = 0;
+  let autoplayTimer = null;
+  let progressStart = 0;
+  let progressRaf = null;
+  let paused = false;
+  let ctaLock = false;
+
+  slides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', 'Слайд ' + (i + 1));
+    dot.onclick = () => goToSlide(i);
+    dotsWrap.appendChild(dot);
+  });
+
+  function goToSlide(idx) {
+    slides[current].classList.remove('active');
+    dotsWrap.children[current].classList.remove('active');
+    current = (idx + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dotsWrap.children[current].classList.add('active');
+    restartAutoplay();
+  }
+  function nextSlide() { goToSlide(current + 1); }
+  function prevSlide() { goToSlide(current - 1); }
+
+  function startProgress() {
+    progressStart = performance.now();
+    cancelAnimationFrame(progressRaf);
+    const tick = (now) => {
+      if (paused) { progressStart += 16; }
+      const elapsed = now - progressStart;
+      const pct = Math.min(100, (elapsed / SLIDE_DURATION) * 100);
+      progressBar.style.width = pct + '%';
+      if (pct < 100) progressRaf = requestAnimationFrame(tick);
+    };
+    progressRaf = requestAnimationFrame(tick);
+  }
+
+  function restartAutoplay() {
+    clearTimeout(autoplayTimer);
+    cancelAnimationFrame(progressRaf);
+    progressBar.style.width = '0%';
+    if (paused) return;
+    startProgress();
+    autoplayTimer = setTimeout(() => { if (!paused && !ctaLock) nextSlide(); }, SLIDE_DURATION);
+  }
+
+  function pauseAutoplay() { paused = true; clearTimeout(autoplayTimer); }
+  function resumeAutoplay() { paused = false; restartAutoplay(); }
+
+  // CTA lock: pauses slider while CTA click is being handled (e.g. anchor scroll)
+  document.querySelectorAll('.slide-actions .btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ctaLock = true;
+      setTimeout(() => { ctaLock = false; restartAutoplay(); }, 1500);
+    });
+  });
+
+  // Keyboard control
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') prevSlide();
+    if (e.key === 'ArrowRight') nextSlide();
+  });
+
+  restartAutoplay();
+
+  // ===== Portfolio carousel =====
+  const track = document.getElementById('portfolioTrack');
+  const portProgress = document.getElementById('portProgress');
+  let portIdx = 0;
+  function getCardsPerView() {
+    const w = window.innerWidth;
+    if (w < 768) return 1;
+    if (w < 1024) return 2;
+    return 3;
+  }
+  function updatePort() {
+    const cards = track.querySelectorAll('.case-card');
+    const card = cards[0];
+    if (!card) return;
+    const gap = 24;
+    const per = getCardsPerView();
+    const maxIdx = Math.max(0, cards.length - per);
+    if (portIdx > maxIdx) portIdx = maxIdx;
+    const x = (card.offsetWidth + gap) * portIdx;
+    track.style.transform = 'translateX(-' + x + 'px)';
+    portProgress.style.width = ((portIdx + per) / cards.length * 100) + '%';
+    document.getElementById('portPrev').disabled = portIdx === 0;
+    document.getElementById('portNext').disabled = portIdx >= maxIdx;
+  }
+  function portNext() { portIdx++; updatePort(); }
+  function portPrev() { portIdx--; updatePort(); }
+  window.addEventListener('resize', updatePort);
+  setTimeout(updatePort, 50);
+
+  // Touch/swipe
+  let touchStart = 0;
+  track.addEventListener('touchstart', (e) => { touchStart = e.touches[0].clientX; }, { passive: true });
+  track.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStart;
+    if (dx > 50) portPrev();
+    else if (dx < -50) portNext();
+  });
+
+  // ===== Form =====
+  function handleSubmit(e) {
+    e.preventDefault();
+    const name = document.getElementById('fname').value.trim();
+    const contact = document.getElementById('fcontact').value.trim();
+    const task = document.getElementById('ftask').value.trim();
+    if (!name || !contact) return;
+    // Simulated submission — replace with real endpoint
+    e.target.querySelector('.form-submit').style.display = 'none';
+    e.target.querySelectorAll('.form-group').forEach(g => g.style.display = 'none');
+    e.target.querySelector('.form-sub').style.display = 'none';
+    e.target.querySelector('h3').textContent = 'Заявка отправлена';
+    document.getElementById('formSuccess').classList.add('show');
+    document.querySelector('.form-note').style.display = 'none';
+  }
+
+  // ===== Reveal on scroll =====
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('visible');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
